@@ -2,7 +2,7 @@
 buildscript {
     val kotlin_version by extra("2.4.20")
     val kotlinx_serialization by extra("1.6.3")
-    val brivoSdkVersion by extra("3.6.0")
+    val brivoSdkVersion by extra("3.9.0")
 
     repositories {
         google()
