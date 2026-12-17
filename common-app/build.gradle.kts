@@ -8,7 +8,8 @@ plugins {
 
 android {
     namespace = "com.brivo.common_app"
-    compileSdk = 35
+    compileSdk = 37
+    compileSdkMinor = 0
 
     defaultConfig {
         minSdk = 29
@@ -48,19 +49,22 @@ val brivoSdkVersion: String by rootProject.extra
 dependencies {
 
     if (System.getenv("JITPACK") == null) {
-        compileOnly("org.bitbucket.brivoinc.mobile-sdk-android:brivocore:${brivoSdkVersion}")
-        compileOnly("org.bitbucket.brivoinc.mobile-sdk-android:brivoonair:${brivoSdkVersion}")
-        //FIXME Ble dependency should be removed once ble continous scanning feature is done
-        compileOnly("org.bitbucket.brivoinc.mobile-sdk-android:brivoaccess:${brivoSdkVersion}")
+        compileOnly("com.github.brivo.mobile-sdk-android:brivocore:${brivoSdkVersion}")
+        compileOnly("com.github.brivo.mobile-sdk-android:brivoonair:${brivoSdkVersion}")
+        compileOnly("com.github.brivo.mobile-sdk-android:brivoaccess:${brivoSdkVersion}")
+        // compileOnly isn't on the test classpath, and SsoReloginViewModelTest exercises the
+        // SDK's BrivoTokens/BrivoSso* models directly.
+        testImplementation("com.github.brivo.mobile-sdk-android:brivoonair:${brivoSdkVersion}")
     } else {
         compileOnly(project(":brivocore"))
         compileOnly(project(":brivoonair"))
         compileOnly(project(":brivoaccess"))
+        testImplementation(project(":brivoonair"))
     }
 
-    implementation("com.google.dagger:hilt-android:2.56.2")
+    implementation("com.google.dagger:hilt-android:2.60.1")
     debugImplementation("androidx.compose.ui:ui-tooling:1.9.2")
-    ksp("com.google.dagger:hilt-compiler:2.56.2")
+    ksp("com.google.dagger:hilt-compiler:2.60.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     ksp("androidx.hilt:hilt-compiler:1.2.0")
 
@@ -77,6 +81,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("com.google.android.material:material:1.12.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("io.mockk:mockk:1.14.5")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 

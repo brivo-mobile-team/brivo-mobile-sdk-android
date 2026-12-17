@@ -18,6 +18,8 @@ import com.brivo.sdk.model.BrivoSDKApiState
 import com.brivo.sdk.model.configuration.BrivoConfiguration
 import com.brivo.sdk.onair.model.BrivoAuthenticateResponse
 import com.brivo.sdk.onair.model.BrivoOnairPass
+import com.brivo.sdk.onair.model.BrivoSsoAuthUrlResponse
+import com.brivo.sdk.onair.model.BrivoSsoDetailsResult
 import com.brivo.sdk.onair.model.BrivoTokens
 import com.brivo.sdk.onair.model.resideo.ResideoThermostatResponse
 import com.brivo.sdk.onair.model.resideo.ResideoThermostatUpdateRequest
@@ -177,6 +179,30 @@ class BrivoMobileSDKRepositoryImpl @Inject constructor(
             is BrivoSDKApiState.Success -> {
                 DomainState.Success(refreshResult.data)
             }
+        }
+    }
+
+    override suspend fun getSsoDetails(tokens: BrivoTokens): DomainState<BrivoSsoDetailsResult> {
+        return when (val result = BrivoSDKOnair.instance.getSsoDetails(tokens)) {
+            is BrivoSDKApiState.Success -> DomainState.Success(result.data)
+            is BrivoSDKApiState.Failed -> DomainState.Failed(
+                error = result.brivoError.message ?: "Failed to fetch SSO connections",
+                errorCode = result.brivoError.code
+            )
+        }
+    }
+
+    override suspend fun getSsoAuthUrl(
+        tokens: BrivoTokens,
+        connectionId: String,
+        passId: String
+    ): DomainState<BrivoSsoAuthUrlResponse> {
+        return when (val result = BrivoSDKOnair.instance.getSsoAuthUrl(tokens, connectionId, passId)) {
+            is BrivoSDKApiState.Success -> DomainState.Success(result.data)
+            is BrivoSDKApiState.Failed -> DomainState.Failed(
+                error = result.brivoError.message ?: "Failed to fetch SSO authorization URL",
+                errorCode = result.brivoError.code
+            )
         }
     }
 

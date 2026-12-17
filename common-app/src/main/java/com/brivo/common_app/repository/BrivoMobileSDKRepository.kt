@@ -9,6 +9,8 @@ import com.brivo.sdk.model.BrivoResult
 import com.brivo.sdk.model.BrivoSDKApiState
 import com.brivo.sdk.onair.model.BrivoAuthenticateResponse
 import com.brivo.sdk.onair.model.BrivoOnairPass
+import com.brivo.sdk.onair.model.BrivoSsoAuthUrlResponse
+import com.brivo.sdk.onair.model.BrivoSsoDetailsResult
 import com.brivo.sdk.onair.model.BrivoTokens
 import com.brivo.sdk.onair.model.resideo.ResideoThermostatResponse
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +63,14 @@ interface BrivoMobileSDKRepository {
         tokens: BrivoTokens,
         forced: Boolean
     ): BrivoSDKApiState<WalletEligibilityStatus>
+
+    suspend fun getSsoDetails(tokens: BrivoTokens): DomainState<BrivoSsoDetailsResult>
+
+    suspend fun getSsoAuthUrl(
+        tokens: BrivoTokens,
+        connectionId: String,
+        passId: String
+    ): DomainState<BrivoSsoAuthUrlResponse>
 
     fun startScanForNearbyDevices(
         passes: List<BrivoOnairPass>

@@ -35,11 +35,15 @@ import com.brivo.app_sdk_public.view.ThemedPreview
 import com.brivo.common_app.features.home.model.BrivoOnairPassUIModel
 import com.brivo.common_app.features.home.model.BrivoSiteUIModel
 import com.brivo.common_app.features.home.presentation.PassesList
+import com.brivo.common_app.features.sso.presentation.SsoReloginHost
+import com.brivo.common_app.features.sso.presentation.SsoReloginViewModel
 import com.brivo.common_app.view.ComposableLifecycle
+import androidx.compose.foundation.layout.Box
 
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
+    ssoReloginViewModel: SsoReloginViewModel = hiltViewModel(),
     onRedeemPassPressed: () -> Unit,
     onSitePressed: (String, String) -> Unit,
     onContinuousScannerPressed: () -> Unit,
@@ -54,14 +58,21 @@ fun HomeScreen(
     }
 
     val state by viewModel.state.collectAsState()
-    HomeScreenContent(
-        state = state,
-        onRedeemPassPressed = onRedeemPassPressed,
-        onSitePressed = onSitePressed,
-        onContinuousScannerPressed = onContinuousScannerPressed,
-        onUnlockNearestAccessPointPressed = onUnlockNearestAccessPointPressed,
-        onEvent = viewModel::onEvent
-    )
+    Box {
+        HomeScreenContent(
+            state = state,
+            onRedeemPassPressed = onRedeemPassPressed,
+            onSitePressed = onSitePressed,
+            onContinuousScannerPressed = onContinuousScannerPressed,
+            onUnlockNearestAccessPointPressed = onUnlockNearestAccessPointPressed,
+            onEvent = viewModel::onEvent,
+            onSsoReloginPressed = ssoReloginViewModel::onReloginPressed
+        )
+        SsoReloginHost(
+            viewModel = ssoReloginViewModel,
+            onLaunched = { viewModel.onEvent(HomeUIEvent.RefreshPasses) }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,7 +83,8 @@ fun HomeScreenContent(
     onSitePressed: (String, String) -> Unit,
     onContinuousScannerPressed: () -> Unit,
     onUnlockNearestAccessPointPressed: () -> Unit,
-    onEvent: (HomeUIEvent) -> Unit
+    onEvent: (HomeUIEvent) -> Unit,
+    onSsoReloginPressed: (BrivoOnairPassUIModel) -> Unit = {}
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -132,6 +144,7 @@ fun HomeScreenContent(
                     loading = state.loading,
                     refreshing = state.refreshing,
                     onSitePressed = onSitePressed,
+                    onSsoReloginPressed = onSsoReloginPressed,
                     onRefresh = {
                         onEvent(HomeUIEvent.RefreshPasses)
                     },
