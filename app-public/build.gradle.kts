@@ -16,7 +16,8 @@ val VERSION_NAME: String? by properties
 
 android {
     namespace = "com.brivo.app_sdk_public"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 0
 
     defaultConfig {
         applicationId = "com.brivo.app_sdk_public"
@@ -91,20 +92,20 @@ dependencies {
 
 
     if (checkGithubAccessToken(gitHubGradleAccessToken)) {
-        implementation("com.allegion:MobileAccessSDK:5.0.6")
-        implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoble-allegion:$brivoSdkVersion")
+        implementation("com.allegion:MobileAccessSDK:6.1.0")
+        implementation("com.github.brivo.mobile-sdk-android:brivoble-allegion:$brivoSdkVersion")
     }
 
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoaccess:$brivoSdkVersion")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoble:$brivoSdkVersion")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoblecore:$brivoSdkVersion")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivocore:$brivoSdkVersion")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivolocalauthentication:$brivoSdkVersion")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoonair:$brivoSdkVersion")
+    implementation("com.github.brivo.mobile-sdk-android:brivoaccess:$brivoSdkVersion")
+    implementation("com.github.brivo.mobile-sdk-android:brivoble:$brivoSdkVersion")
+    implementation("com.github.brivo.mobile-sdk-android:brivoblecore:$brivoSdkVersion")
+    implementation("com.github.brivo.mobile-sdk-android:brivocore:$brivoSdkVersion")
+    implementation("com.github.brivo.mobile-sdk-android:brivolocalauthentication:$brivoSdkVersion")
+    implementation("com.github.brivo.mobile-sdk-android:brivoonair:$brivoSdkVersion")
 
     implementation(project(":common-app"))
 
-//    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivo-hidorigo:$brivo_sdk_version")
+//    implementation("com.github.brivo.mobile-sdk-android:brivo-hidorigo:$brivo_sdk_version")
 //    debugImplementation (files("../brivo-hidorigo/lib/origo-sdk-debug-3.6.0.aar"))
 //    releaseImplementation (files("../brivo-hidorigo/lib/origo-sdk-release-3.6.0.aar"))
 
@@ -122,8 +123,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("com.google.dagger:hilt-android:2.56.2")
-    ksp("com.google.dagger:hilt-compiler:2.56.2")
+    implementation("com.google.dagger:hilt-android:2.60.1")
+    ksp("com.google.dagger:hilt-compiler:2.60.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     ksp("androidx.hilt:hilt-compiler:1.2.0")
 
