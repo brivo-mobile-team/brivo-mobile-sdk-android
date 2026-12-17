@@ -1,6 +1,6 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
-    val kotlin_version by extra("2.2.0")
+    val kotlin_version by extra("2.4.20")
     val kotlinx_serialization by extra("1.6.3")
     val brivoSdkVersion by extra("3.6.0")
 
@@ -10,12 +10,12 @@ buildscript {
     }
 
     dependencies {
-        classpath("com.android.tools.build:gradle:8.11.0")
+        classpath("com.android.tools.build:gradle:9.1.1")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
         classpath("org.jetbrains.kotlin:kotlin-serialization:$kotlin_version")
-        classpath("com.google.dagger:hilt-android-gradle-plugin:2.56.2")
+        classpath("com.google.dagger:hilt-android-gradle-plugin:2.60.1")
         classpath("com.google.firebase:firebase-appdistribution-gradle:5.1.1")
-        classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.2.0-2.0.2")
+        classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.12")
     }
 }
 
