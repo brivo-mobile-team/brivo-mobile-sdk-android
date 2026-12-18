@@ -1,8 +1,22 @@
-[![](https://jitpack.io/v/org.bitbucket.brivoinc/mobile-sdk-android.svg)](https://jitpack.io/#org.bitbucket.brivoinc/mobile-sdk-android)
+[![](https://jitpack.io/v/com.github.brivo/mobile-sdk-android.svg)](https://jitpack.io/#com.github.brivo/mobile-sdk-android)
+
+> [!CAUTION]
+> **The SDK's dependency coordinates changed in 3.9.0.**
+> The SDK is now built by JitPack from GitHub. Its group changed from `org.bitbucket.brivoinc.mobile-sdk-android` to **`com.github.brivo.mobile-sdk-android`**.
+> The old `org.bitbucket.brivoinc` group gets no new versions. Update your dependencies to move to 3.9.0 or later:
+>
+> ```kotlin
+> // Before (3.8.0 and earlier)
+> implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivocore:3.8.0")
+> // From 3.9.0
+> implementation("com.github.brivo.mobile-sdk-android:brivocore:3.9.0")
+> ```
+>
+> Module names and the JitPack repository (`https://jitpack.io`) are unchanged. See [Installation (JitPack)](#3-installation-jitpack).
 
 # Brivo Mobile SDK for Android
 
-The Brivo Mobile SDK lets your Android app turn a user's phone into a mobile credential: redeem and manage mobile passes, unlock Brivo doors over Bluetooth (BLE) or the internet, and handle two-factor (biometric) prompts — all through a small, coroutine-friendly public surface. This guide targets external integrators building against SDK **v3.6.0**.
+The Brivo Mobile SDK lets your Android app turn a user's phone into a mobile credential: redeem and manage mobile passes, unlock Brivo doors over Bluetooth (BLE) or the internet, and handle two-factor (biometric) prompts — all through a small, coroutine-friendly public surface. This guide targets external integrators building against SDK **v3.9.0**.
 
 > [!NOTE]
 > Additional third-party lock integrations are available from Brivo. This document covers the Brivo core flows only.
@@ -54,13 +68,13 @@ Asynchronous style:
 | Min API level | **API 29** for the core modules (`brivocore`, `brivoonair`, `brivoaccess`, `brivoble`, `brivoble-core`, `brivolocalauthentication`). |
 | Build JDK | **JDK 17** (the SDK is built and published with the JDK 17 toolchain). |
 | Language | Kotlin, coroutines/`Flow`-based. |
-| SDK version | **3.6.0** (see `BrivoSDK.version` below). |
+| SDK version | **3.9.0** (see `BrivoSDK.version` below). |
 
 > [!NOTE]
-> `BrivoSDK.version` returns the string **`"v3.6.0"`** — note the leading `v` prefix.
+> `BrivoSDK.version` returns the string **`"v3.9.0"`** — note the leading `v` prefix.
 
 ```kotlin
-val version: String = BrivoSDK.version          // "v3.6.0"
+val version: String = BrivoSDK.version          // "v3.9.0"
 val deviceId: String = BrivoSDK.getDeviceId()   // stable per-install UUID (hyphens stripped)
 ```
 
@@ -69,6 +83,9 @@ val deviceId: String = BrivoSDK.getDeviceId()   // stable per-install UUID (hyph
 ---
 
 ## 3. Installation (JitPack)
+
+> [!CAUTION]
+> **The dependency coordinate changed in 3.9.0.** The SDK is now built by JitPack from GitHub, so its group is `com.github.brivo.mobile-sdk-android`. The old group `org.bitbucket.brivoinc.mobile-sdk-android` gets no new versions: update your dependencies when moving to 3.9.0 or later.
 
 The SDK is published via JitPack. Add the JitPack repository to your `settings.gradle.kts`:
 
@@ -87,13 +104,13 @@ These are the required ones:
 
 ```kotlin
 dependencies {
-    // Each module separate (Tag = the release tag, e.g. 3.6.0):
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoaccess:tag")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoble:tag")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoblecore:tag")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivocore:tag")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivolocalauthentication:tag")
-    implementation("org.bitbucket.brivoinc.mobile-sdk-android:brivoonair:tag")
+    // Each module separate (Tag = the release tag, e.g. 3.9.0):
+    implementation("com.github.brivo.mobile-sdk-android:brivoaccess:tag")
+    implementation("com.github.brivo.mobile-sdk-android:brivoble:tag")
+    implementation("com.github.brivo.mobile-sdk-android:brivoblecore:tag")
+    implementation("com.github.brivo.mobile-sdk-android:brivocore:tag")
+    implementation("com.github.brivo.mobile-sdk-android:brivolocalauthentication:tag")
+    implementation("com.github.brivo.mobile-sdk-android:brivoonair:tag")
 }
 ```
 
@@ -232,6 +249,7 @@ data class BrivoOnairPass(
     val firstName: String = "",
     val middleName: String = "",
     val lastName: String = "",
+    val state: PassState = PassState.ACTIVE,   // lifecycle state, see "Pass state" below
     // …plus flags for the credential types the pass carries
 )
 ```
@@ -278,6 +296,68 @@ when (val result = BrivoSDKOnair.instance.retrieveSDKLocallyStoredPasses()) {
     // or SDK_NO_PASSES_FOUND_IN_LOCAL_STORAGE (-1003) if empty.
 }
 ```
+
+### Pass state (usable / suspended / SSO re-login)
+
+A pass carries a lifecycle **`state`** (`BrivoOnairPass.state: PassState`), a stable part of the public API you can read to build your own UX:
+
+| `PassState` | Meaning | `bleCredential` | Usable |
+|---|---|---|---|
+| `ACTIVE` | Fully usable pass. | present | yes |
+| `SUSPENDED` | Suspended by the backend; recovers only when the backend clears it. | omitted | no |
+| `SSO_REQUIRED` | Needs SSO re-login before use. | omitted | no |
+| `UNKNOWN` | Unrecognized/future value — decoded here so new server states never crash the app. | omitted | no |
+
+For any non-`ACTIVE` state, the Brivo API sends a **reduced payload**: only `state`, `accountName`, `accountId`, and the name fields (`firstName` / `middleName` / `lastName`) — no `bleCredential` and no `sites`. So the pass **cannot unlock** (no credential) and **has no doors** (no sites) as a wire-level guarantee — the SDK never fabricates either. Read the convenience signal `pass.isPassActive` (`true` only when `state == ACTIVE`) to gate your unlock UI, and `pass.nonActiveInfo` for the cardholder identity carried by that reduced payload:
+
+```kotlin
+if (pass.isPassActive) {
+    // show doors, allow unlock
+} else {
+    // show the pass as unavailable; pass.nonActiveInfo (firstName/middleName/lastName/accountName)
+    // carries the identity from the reduced payload — pass's own `pass`/`sites`/etc. fields are unset
+    val info = pass.nonActiveInfo
+    when (pass.state) {
+        PassState.SUSPENDED -> showSuspendedNotice(info)
+        PassState.SSO_REQUIRED -> promptSsoReLogin(info) // see "SSO re-login" below
+        else -> showUnavailableNotice(info)
+    }
+}
+```
+
+> [!NOTE]
+> A pass fetched from the frozen legacy response (no `state` field) decodes as `ACTIVE`, so existing behaviour is unchanged. Always treat `UNKNOWN` as not usable — never as active. `pass.nonActiveInfo` is `null` for `ACTIVE` and non-null otherwise. See the sample app (`common-app` home screen) for the reference handling pattern.
+
+### SSO re-login
+
+An `SSO_REQUIRED` pass becomes usable again once the holder signs in with their organization's identity provider. The SDK provides the two calls that start that flow; opening the login page is up to your app.
+
+1. **List the SSO connections** available to the user:
+
+```kotlin
+val tokens: BrivoTokens = pass.brivoOnairPassCredentials.tokens
+when (val result = BrivoSDKOnair.instance.getSsoDetails(tokens)) {
+    is BrivoSDKApiState.Success -> when (val details = result.data) {
+        is BrivoSsoDetailsResult.Connections -> showConnections(details.connections) // List<BrivoSsoConnection>
+        BrivoSsoDetailsResult.NoConnections -> showNoSsoConfigured()
+    }
+    is BrivoSDKApiState.Failed -> handle(result.brivoError)
+}
+```
+
+2. **Get the authorization URL** for the chosen `BrivoSsoConnection` and open it in a browser, Custom Tab or WebView:
+
+```kotlin
+when (val result = BrivoSDKOnair.instance.getSsoAuthUrl(tokens, connectionId = connection.connectionId, passId = passId)) {
+    is BrivoSDKApiState.Success -> openLoginPage(result.data.url)
+    is BrivoSDKApiState.Failed -> handle(result.brivoError)
+}
+```
+
+3. When the login page redirects back, **refresh the pass** to pick up its new `state`.
+
+> [!NOTE]
+> `NoConnections` is a **success**, not an error: the account has no SSO connection enabled for Mobile Pass, so point the user to their administrator. `BrivoSsoConnection.brand` is the identity provider's display name, passed through exactly as the API sends it. `passId` is the id the pass was redeemed with. The reduced `SSO_REQUIRED` payload leaves `pass.pass` empty, so keep the id from redeem or from your own storage. An HTTP failure arrives as `Failed` with the HTTP status in `brivoError.code`.
 
 ---
 
@@ -639,6 +719,12 @@ One-shot calls return `BrivoSDKApiState.Failed(brivoError: BrivoError)`; unlock/
 | -1009 | `SDK_NOT_ALLOWED_TO_CONTINUE` |
 | -1010 | `MODULE_NOT_ENABLED` |
 
+> [!NOTE]
+> `MODULE_NOT_ENABLED` (-1010) is still declared, but as of **3.6.1** the SDK no longer emits it.
+> Requesting a credential refresh for an optional module that was not enabled in your
+> `BrivoConfiguration` is now a no-op: the SDK logs a warning and the refresh reports success,
+> skipping that module instead of failing the whole call.
+
 ### `BrivoOnairErrorCodes` (passes / cloud)
 
 | Code | Name |
@@ -707,7 +793,7 @@ One-shot calls return `BrivoSDKApiState.Failed(brivoError: BrivoError)`; unlock/
 
 ## 10. Keeping up to date & good practices
 
-- **Pin a release tag.** Always depend on an explicit JitPack tag (e.g. `3.6.0`), never a moving branch, so builds are reproducible. Confirm the latest tag with Brivo.
+- **Pin a release tag.** Always depend on an explicit JitPack tag (e.g. `3.9.0`), never a moving branch, so builds are reproducible. Confirm the latest tag with Brivo.
 - **Initialize once, early.** Call `BrivoSDK.init(...)` from your `Application.onCreate()` with the application context, and handle `BrivoSDKInitializationException`.
 - **You own permissions.** The SDK never prompts. Declare manifest permissions and request runtime permissions (`BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT` on API 31+, location pre-31, and location for trusted networks) before any BLE operation, and gate scans on Bluetooth being enabled.
 - **Treat RSSI as a hint, not a measurement.** When using the Magic Button, remember ranking is signal-strength based; don't present it to users as exact distance.
